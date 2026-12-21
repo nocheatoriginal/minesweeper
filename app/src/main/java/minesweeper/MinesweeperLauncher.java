@@ -51,6 +51,7 @@ public class MinesweeperLauncher extends Application {
     Stage debugStage = new Stage();
     debugStage.setTitle("DEBUG");
     debugStage.setScene(debugScene);
+    debugStage.setResizable(false);
     debugStage.show();
 
     Logger logger = Logger.getLogger(MinesweeperLauncher.class.getName());

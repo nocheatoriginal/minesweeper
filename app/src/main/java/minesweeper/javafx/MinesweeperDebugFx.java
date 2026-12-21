@@ -1,11 +1,13 @@
 package minesweeper.javafx;
 
 import javafx.application.Platform;
-import javafx.scene.control.Label;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import minesweeper.config.MinesweeperConfig;
@@ -17,7 +19,7 @@ import minesweeper.provider.MinesweeperTile;
 /**
  * The Minesweeper debug window.
  */
-public class MinesweeperDebugFx extends Pane implements MinesweeperListener {
+public class MinesweeperDebugFx extends StackPane implements MinesweeperListener {
   private MinesweeperCellFx[][] cells;
   private MinesweeperService service;
   private HBox topbar;
@@ -33,6 +35,9 @@ public class MinesweeperDebugFx extends Pane implements MinesweeperListener {
     this.service = service;
 
     GridPane grid = new GridPane();
+    grid.getStyleClass().add("grid");
+    // The solution is read-only, so no hover effect or hand cursor.
+    grid.setMouseTransparent(true);
     this.cells = new MinesweeperCellFx[MinesweeperConfig.MAP_SIZE][MinesweeperConfig.MAP_SIZE];
     MinesweeperBoard internalBoard = service.getMap();
 
@@ -50,19 +55,34 @@ public class MinesweeperDebugFx extends Pane implements MinesweeperListener {
     initTopbar();
     StackPane field = new StackPane(grid);
     field.getStyleClass().add("field");
-    VBox screen = new VBox(12, topbar, field);
+    VBox screen = new VBox(12, topbar, field, createFooter());
+    screen.setAlignment(Pos.TOP_CENTER);
     screen.getStyleClass().add("window");
     this.getChildren().addAll(screen);
     this.setPadding(new Insets(20));
   }
 
   private void initTopbar() {
-    topbar = new HBox();
-    Label status = new Label("DEBUG");
-    status.setFont(MinesweeperConfig.FONT);
-    status.getStyleClass().add("hint");
-    topbar.getChildren().addAll(status);
-    topbar.setAlignment(javafx.geometry.Pos.CENTER);
+    Label title = new Label("DEBUG");
+    title.setFont(MinesweeperConfig.FONT);
+    title.getStyleClass().add("hint");
+
+    Region spacer = new Region();
+    HBox.setHgrow(spacer, Priority.ALWAYS);
+
+    CounterFx mines = new CounterFx("Mines");
+    mines.valueProperty().set(MinesweeperConfig.BOMB_COUNT);
+
+    topbar = new HBox(title, spacer, mines);
+    topbar.getStyleClass().add("header");
+    topbar.setAlignment(Pos.CENTER_LEFT);
+  }
+
+  private Label createFooter() {
+    Label hint = new Label("Solution of the current board");
+    hint.setFont(MinesweeperConfig.smallFont());
+    hint.getStyleClass().add("hint");
+    return hint;
   }
 
   /**
