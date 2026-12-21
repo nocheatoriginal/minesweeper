@@ -122,3 +122,14 @@ jpro {
     // jpro server port
     port = 4000
 }
+tasks.register('preview', JavaExec) {
+    description = 'Render the README preview image to app/src/main/resources/preview.png'
+    dependsOn('classes')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass.set('minesweeper.MinesweeperLauncher')
+    args = ['PREVIEW', file('src/main/resources/preview.png').absolutePath]
+    jvmArgs = [
+            '--module-path', configurations.runtimeClasspath.asPath,
+            '--add-modules', 'javafx.controls'
+    ]
+}

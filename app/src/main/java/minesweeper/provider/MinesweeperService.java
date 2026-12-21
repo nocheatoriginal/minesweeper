@@ -21,6 +21,7 @@ public class MinesweeperService {
   private boolean gameOver;
   private boolean gameWon;
   boolean firstMove;
+  private boolean started;
   private int countFlagged;
   private String status;
 
@@ -38,6 +39,7 @@ public class MinesweeperService {
     backup = new MinesweeperBoard();
     gameOver = false;
     gameWon = false;
+    started = false;
     countFlagged = 0;
 
     firstMove = MinesweeperConfig.NO_GUESSING_MODE;
@@ -95,6 +97,30 @@ public class MinesweeperService {
   }
 
   /**
+   * Returns the current phase of the game.
+   *
+   * @return The game state.
+   */
+  public GameState getGameState() {
+    if (gameOver) {
+      return GameState.LOST;
+    }
+    if (gameWon) {
+      return GameState.WON;
+    }
+    return started ? GameState.RUNNING : GameState.READY;
+  }
+
+  /**
+   * Returns the number of flags that can still be placed.
+   *
+   * @return The remaining flags.
+   */
+  public int getRemainingFlags() {
+    return MinesweeperConfig.BOMB_COUNT - countFlagged;
+  }
+
+  /**
    * Opens a cell.
    *
    * @param row    The row of the cell.
@@ -130,6 +156,7 @@ public class MinesweeperService {
       return;
     }
 
+    started = true;
     status = countFlagged + "/" + MinesweeperConfig.BOMB_COUNT;
     MinesweeperTile openTile = map.getCell(row, column);
     switch (openTile) {

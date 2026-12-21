@@ -159,12 +159,10 @@ class TestMinesweeperService {
 
     service.open(startTile.firstElement(), startTile.lastElement());
     service.open(bombTile.firstElement(), bombTile.lastElement());
-    Vector<Integer> emptyTile = findTile(map, MinesweeperTile.OPEN);
+    // All bombs are revealed now, so every tile that is still closed is a safe one.
+    Vector<Integer> emptyTile = findTile(board, MinesweeperTile.CLOSED);
     assertNotNull(emptyTile);
 
-    while (board.getCell(emptyTile.firstElement(), emptyTile.lastElement()) != MinesweeperTile.CLOSED) {
-      emptyTile = findTile(map, MinesweeperTile.OPEN);
-    }
     service.open(emptyTile.firstElement(), emptyTile.lastElement());
     assertEquals(MinesweeperTile.BOMBSELECTED, board.getCell(bombTile.firstElement(), bombTile.lastElement()));
     assertEquals(MinesweeperTile.CLOSED, board.getCell(emptyTile.firstElement(), emptyTile.lastElement()));

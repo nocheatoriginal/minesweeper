@@ -2,6 +2,17 @@
 
 ![minesweeper](app/src/main/resources/preview.png)
 
+### Controls
+
+| Input | Action |
+| --- | --- |
+| Left click | Open a cell, or open the neighbours of a number once all its mines are flagged |
+| Right click, Ctrl + click, `F` or `Space` | Place or remove a flag |
+| `M` or the flag button | Flag mode: left click places flags |
+| `N`, `F2` or the face button | New game |
+
+Changed your mind? Drag off the cell before releasing the left button.
+
 ### Build and Run
 
 #### Use the gradle wrapper to make sure the application works properly!
@@ -16,6 +27,13 @@
 
 ```sh
 ./gradlew debug
+```
+
+### Regenerating the preview image
+
+```sh
+# plays a short scripted game and writes app/src/main/resources/preview.png (2x scale)
+./gradlew preview
 ```
 
 ### Generating and executing Jar-File

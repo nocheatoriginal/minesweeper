@@ -2,10 +2,11 @@ package minesweeper.javafx;
 
 import javafx.application.Platform;
 import javafx.scene.control.Label;
-import javafx.scene.layout.Background;
+import javafx.geometry.Insets;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import minesweeper.config.MinesweeperConfig;
 import minesweeper.config.MinesweeperListener;
@@ -47,17 +48,19 @@ public class MinesweeperDebugFx extends Pane implements MinesweeperListener {
     });
 
     initTopbar();
-    VBox screen = new VBox();
-    screen.getChildren().addAll(topbar, grid);
+    StackPane field = new StackPane(grid);
+    field.getStyleClass().addAll("panel", "sunken", "field");
+    VBox screen = new VBox(12, topbar, field);
+    screen.getStyleClass().add("window");
     this.getChildren().addAll(screen);
-    this.setBackground(Background.fill(MinesweeperConfig.BACKGROUND_COLOR));
+    this.setPadding(new Insets(20));
   }
 
   private void initTopbar() {
     topbar = new HBox();
     Label status = new Label("DEBUG");
     status.setFont(MinesweeperConfig.FONT);
-    status.setTextFill(MinesweeperConfig.STATUS_COLOR);
+    status.getStyleClass().add("hint");
     topbar.getChildren().addAll(status);
     topbar.setAlignment(javafx.geometry.Pos.CENTER);
   }
