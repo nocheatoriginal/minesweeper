@@ -67,7 +67,7 @@ public class MinesweeperBoardFx extends VBox implements ChangeListener<Minesweep
     });
 
     StackPane field = new StackPane(grid);
-    field.getStyleClass().addAll("panel", "sunken", "field");
+    field.getStyleClass().add("field");
 
     getChildren().addAll(createHeader(), field, createFooter());
     getStyleClass().add("window");
@@ -112,7 +112,7 @@ public class MinesweeperBoardFx extends VBox implements ChangeListener<Minesweep
     HBox.setHgrow(rightSpacer, Priority.ALWAYS);
 
     HBox header = new HBox(mines, leftSpacer, buttons, rightSpacer, time);
-    header.getStyleClass().addAll("panel", "sunken", "header");
+    header.getStyleClass().add("header");
     header.setAlignment(Pos.CENTER);
     return header;
   }

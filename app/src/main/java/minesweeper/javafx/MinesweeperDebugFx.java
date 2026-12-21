@@ -49,7 +49,7 @@ public class MinesweeperDebugFx extends Pane implements MinesweeperListener {
 
     initTopbar();
     StackPane field = new StackPane(grid);
-    field.getStyleClass().addAll("panel", "sunken", "field");
+    field.getStyleClass().add("field");
     VBox screen = new VBox(12, topbar, field);
     screen.getStyleClass().add("window");
     this.getChildren().addAll(screen);

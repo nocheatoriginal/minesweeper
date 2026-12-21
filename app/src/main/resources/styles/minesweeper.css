@@ -1,40 +1,22 @@
-/* Minesweeper - bevelled grey chassis with a recessed play field. */
+/* Minesweeper - frameless play field on a dark background. */
 
 .root {
-  -ms-face: #c3c6cc;
-  -ms-light: #f4f6f9;
-  -ms-shadow: #7d828c;
-  -ms-dark: #4a4f58;
-  -ms-accent: #3a6fd8;
+  -ms-light: #5b6475;
+  -ms-shadow: #2a303b;
+  -ms-dark: #1b1f27;
   -fx-background-color: linear-gradient(to bottom, #3b4250, #262b35);
 }
 
 .window {
-  -fx-padding: 14;
-  -fx-background-color:
-      -ms-dark,
-      linear-gradient(to bottom right, -ms-light, -ms-shadow),
-      -ms-face;
-  -fx-background-insets: 0, 1, 4;
-  -fx-background-radius: 10, 9, 7;
-  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 24, 0.1, 0, 8);
-}
-
-/* Sunken panels: dark edge top-left, light edge bottom-right. */
-.panel.sunken {
-  -fx-background-color:
-      linear-gradient(to bottom right, -ms-shadow, -ms-light),
-      -ms-face;
-  -fx-background-insets: 0, 3;
-  -fx-background-radius: 6, 4;
+  -fx-background-color: transparent;
 }
 
 .header {
-  -fx-padding: 10 14 8 14;
+  -fx-padding: 0;
 }
 
 .field {
-  -fx-padding: 3;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 16, 0.1, 0, 4);
 }
 
 .grid {
@@ -56,7 +38,7 @@
 }
 
 .caption {
-  -fx-text-fill: #555b66;
+  -fx-text-fill: #aab2c0;
 }
 
 /* ---------- restart button ---------- */
@@ -71,7 +53,7 @@
   -fx-background-color:
       -ms-dark,
       linear-gradient(to bottom right, -ms-light, -ms-shadow),
-      linear-gradient(to bottom, #d3d6db, #b9bcc3);
+      linear-gradient(to bottom, #4a5263, #3c4352);
   -fx-background-insets: 0, 1, 4;
   -fx-background-radius: 8, 7, 5;
 }
@@ -80,14 +62,14 @@
   -fx-background-color:
       -ms-dark,
       linear-gradient(to bottom right, -ms-light, -ms-shadow),
-      linear-gradient(to bottom, #dde0e5, #c4c7ce);
+      linear-gradient(to bottom, #566074, #465063);
 }
 
 .restart:pressed {
   -fx-background-color:
       -ms-dark,
       linear-gradient(to bottom right, -ms-shadow, -ms-light),
-      linear-gradient(to bottom, #b9bcc3, #d3d6db);
+      linear-gradient(to bottom, #333946, #3c4352);
 }
 
 .flag-mode:selected {
@@ -131,16 +113,16 @@
 /* ---------- footer ---------- */
 
 .hint {
-  -fx-text-fill: #4a4f58;
+  -fx-text-fill: #c3cad6;
   -fx-padding: 0 0 2 0;
 }
 
 .won .hint {
-  -fx-text-fill: #1f7a33;
+  -fx-text-fill: #6fdc8c;
 }
 
 .lost .hint {
-  -fx-text-fill: #b3261e;
+  -fx-text-fill: #ff8a7d;
 }
 
 .tooltip {
