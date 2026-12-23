@@ -10,18 +10,23 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import minesweeper.config.MinesweeperConfig;
 import minesweeper.config.MinesweeperListener;
+import minesweeper.provider.GameState;
 import minesweeper.provider.MinesweeperBoard;
 import minesweeper.provider.MinesweeperService;
 import minesweeper.provider.MinesweeperTile;
 
 /**
- * The Minesweeper debug window.
+ * The Minesweeper debug window. Shows the solution together with the progress of the player:
+ * opened cells are tinted green, flags appear as flags and wrong flags are marked red.
  */
 public class MinesweeperDebugFx extends StackPane implements MinesweeperListener {
-  private MinesweeperCellFx[][] cells;
-  private MinesweeperService service;
+  private final MinesweeperCellFx[][] cells;
+  private final Rectangle[][] openedMarks;
+  private final MinesweeperService service;
+  private final CounterFx mines = new CounterFx("Mines left");
   private HBox topbar;
 
   /**
@@ -39,18 +44,19 @@ public class MinesweeperDebugFx extends StackPane implements MinesweeperListener
     // The solution is read-only, so no hover effect or hand cursor.
     grid.setMouseTransparent(true);
     this.cells = new MinesweeperCellFx[MinesweeperConfig.MAP_SIZE][MinesweeperConfig.MAP_SIZE];
-    MinesweeperBoard internalBoard = service.getMap();
+    this.openedMarks = new Rectangle[MinesweeperConfig.MAP_SIZE][MinesweeperConfig.MAP_SIZE];
+    MinesweeperBoard map = service.getMap();
 
     for (int i = 0; i < MinesweeperConfig.MAP_SIZE; i++) {
       for (int j = 0; j < MinesweeperConfig.MAP_SIZE; j++) {
-        cells[i][j] = new MinesweeperCellFx(internalBoard.getCell(i, j), i, j);
+        cells[i][j] = new MinesweeperCellFx(map.getCell(i, j), i, j);
+        Rectangle mark = new Rectangle(MinesweeperConfig.SPRITE_SIZE, MinesweeperConfig.SPRITE_SIZE);
+        mark.getStyleClass().add("opened-mark");
+        openedMarks[i][j] = mark;
         grid.add(cells[i][j], i, j);
+        grid.add(mark, i, j);
       }
     }
-
-    Platform.runLater(() -> {
-      updateMap(internalBoard);
-    });
 
     initTopbar();
     StackPane field = new StackPane(grid);
@@ -60,6 +66,7 @@ public class MinesweeperDebugFx extends StackPane implements MinesweeperListener
     screen.getStyleClass().add("window");
     this.getChildren().addAll(screen);
     this.setPadding(new Insets(20));
+    refresh();
   }
 
   private void initTopbar() {
@@ -70,41 +77,65 @@ public class MinesweeperDebugFx extends StackPane implements MinesweeperListener
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
-    CounterFx mines = new CounterFx("Mines");
-    mines.valueProperty().set(MinesweeperConfig.BOMB_COUNT);
-
     topbar = new HBox(title, spacer, mines);
     topbar.getStyleClass().add("header");
     topbar.setAlignment(Pos.CENTER_LEFT);
   }
 
   private Label createFooter() {
-    Label hint = new Label("Solution of the current board");
+    Label hint = new Label("Solution - green cells are open");
     hint.setFont(MinesweeperConfig.smallFont());
     hint.getStyleClass().add("hint");
     return hint;
   }
 
   /**
-   * Update the cells.
-   *
-   * @param newBoard MinesweeperBoard
+   * Shows the current solution and the progress of the player.
    */
-  public void updateMap(MinesweeperBoard newBoard) {
-    newBoard = service.getMap();
-    for (int column = 0; column < newBoard.getSize(); column++) {
-      for (int row = 0; row < newBoard.getSize(); row++) {
-        MinesweeperTile tile = newBoard.getCell(row, column);
-        cells[row][column].setCell(tile);
+  private void refresh() {
+    MinesweeperBoard map = service.getMap();
+    MinesweeperBoard board = service.getBoard();
+    for (int i = 0; i < map.getSize(); i++) {
+      for (int j = 0; j < map.getSize(); j++) {
+        MinesweeperTile solution = map.getCell(i, j);
+        MinesweeperTile played = board.getCell(i, j);
+        cells[i][j].setCell(tileFor(solution, played));
+        openedMarks[i][j].setVisible(played == solution && solution != MinesweeperTile.BOMB);
       }
     }
+    boolean won = service.getGameState() == GameState.WON;
+    mines.valueProperty().set(won ? 0 : service.getRemainingFlags());
   }
 
+  private static MinesweeperTile tileFor(MinesweeperTile solution, MinesweeperTile played) {
+    return switch (played) {
+      case FLAG -> solution == MinesweeperTile.BOMB
+          ? MinesweeperTile.FLAG : MinesweeperTile.WRONGFLAG;
+      case WRONGFLAG, BOMBSELECTED -> played;
+      default -> solution;
+    };
+  }
+
+  @Override
+  public void updateMap(MinesweeperBoard map) {
+    refreshOnFxThread();
+  }
+
+  @Override
   public void updateBoard(MinesweeperBoard board) {
-    // do nothing ...
+    refreshOnFxThread();
   }
 
+  @Override
   public void updateStatus(String status) {
     // do nothing ...
+  }
+
+  private void refreshOnFxThread() {
+    if (Platform.isFxApplicationThread()) {
+      refresh();
+    } else {
+      Platform.runLater(this::refresh);
+    }
   }
 }

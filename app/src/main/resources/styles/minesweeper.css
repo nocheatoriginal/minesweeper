@@ -110,6 +110,11 @@
   -fx-fill: rgba(255, 255, 255, 0.28);
 }
 
+/* Debug window: cells the player has already opened. */
+.opened-mark {
+  -fx-fill: rgba(60, 200, 90, 0.3);
+}
+
 /* ---------- footer ---------- */
 
 .hint {

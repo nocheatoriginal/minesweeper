@@ -29,6 +29,9 @@ Changed your mind? Drag off the cell before releasing the left button.
 ./gradlew debug
 ```
 
+The debug window shows the solution and follows your moves. Closed it? Bring it back with
+**Debug → Show Debug Window** in the menu bar (`Cmd + D` / `Ctrl + D`).
+
 ### Regenerating the preview image
 
 ```sh
